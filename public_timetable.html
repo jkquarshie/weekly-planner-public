@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Weekly Planner</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons for visual flair -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="p-2.5 bg-indigo-600 text-white rounded-xl shadow-md shadow-indigo-100">
+                        <i class="fa-solid fa-table-list text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900">Personal Weekly Planner</h1>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">An Interactive Weekly Planner to boost your productivity</p>
+                    </div>
+                </div>
+                <div class="flex items-center flex-wrap gap-2.5 self-start md:self-auto">
+                    <button onclick="resetToDefault()" class="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-lg transition flex items-center gap-1.5" title="Reset all changes to generic defaults">
+                        <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+                    </button>
+                    <button onclick="exportToCSV()" class="px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i> Export CSV
+                    </button>
+                    <!-- Target Week Date Selection Input -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-lg">
+                        <label for="calendar-start-date" class="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Week starting:</label>
+                        <input type="date" id="calendar-start-date" class="bg-transparent border-none text-xs font-bold text-slate-800 outline-none cursor-pointer focus:ring-0 p-0">
+                    </div>
+                    <button onclick="exportToICS()" class="px-3.5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-sm hover:shadow transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-days text-sm"></i> Sync to Google Calendar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- App Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- Stat Highlights Panel (Calculates dynamically) -->
+        <section id="stats-panel-container" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+            <!-- Dynamic Category Cards Inserted Here via JavaScript -->
+        </section>
+
+        <div class="bg-gradient-to-r from-indigo-50 to-violet-50 border border-indigo-100 rounded-xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm transition-all duration-300">
+            <div class="flex items-start gap-3.5">
+                <span class="text-2xl mt-0.5">✨</span>
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-1">Focus & Balance Mindset</p>
+                    <p id="motivational-quote" class="text-sm font-semibold text-slate-800 italic">"The secret of your future is hidden in your daily routine."</p>
+                    <p id="motivational-author" class="text-xs text-indigo-700 font-bold mt-1">— Mike Murdock</p>
+                </div>
+            </div>
+            <button onclick="shuffleQuote()" class="text-xs font-bold text-indigo-600 bg-white border border-indigo-200 hover:bg-indigo-50 active:bg-indigo-100 px-3 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5 self-end sm:self-auto shrink-0">
+                <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i> Next Quote
+            </button>
+        </div>
+
+        <!-- Spreadsheet Controller Tabs (Responsive Wrapper) -->
+        <div class="flex flex-wrap gap-1 border-b border-slate-200 pb-px">
+            <button onclick="switchTab('monday')" id="tab-monday" class="tab-btn px-3 py-2.5 font-bold text-xs border-b-2 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Monday
+            </button>
+            <button onclick="switchTab('tuesday')" id="tab-tuesday" class="tab-btn px-3 py-2.5 font-bold text-xs border-b-2 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span> Tuesday
+            </button>
+            <button onclick="switchTab('wednesday')" id="tab-wednesday" class="tab-btn px-3 py-2.5 font-bold text-xs border-b-2 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Wednesday
+            </button>
+            <button onclick="switchTab('thursday')" id="tab-thursday" class="tab-btn px-3 py-2.5 font-bold text-xs border-b-2 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-purple-500"></span> Thursday
+            </button>
+            <button onclick="switchTab('friday')" id="tab-friday" class="tab-btn px-3 py-2.5 font-bold text-xs border-b-2 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Friday
+            </button>
+            <button onclick="switchTab('saturday')" id="tab-saturday" class="tab-btn px-3 py-2.5 font-bold text-xs border-b-2 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-teal-500"></span> Saturday
+            </button>
+            <button onclick="switchTab('sunday')" id="tab-sunday" class="tab-btn px-3 py-2.5 font-bold text-xs border-b-2 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Sunday
+            </button>
+            <button onclick="switchTab('anchors')" id="tab-anchors" class="tab-btn px-3 py-2.5 font-bold text-xs border-b-2 transition flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-slate-500"></span> Daily Anchors
+            </button>
+        </div>
+
+        <!-- Timetable Spreadsheet Workspace -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            
+            <!-- Tab Info Header -->
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div>
+                    <h3 id="current-tab-title" class="text-base font-bold text-slate-800">Monday Schedule</h3>
+                    <p id="current-tab-desc" class="text-xs text-slate-500 mt-0.5">Focus: Aligning work, academic objectives, and family commitments</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openCategoriesModal()" class="px-3.5 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-tags text-indigo-500"></i> Manage Categories
+                    </button>
+                    <button onclick="addRow()" class="px-3.5 py-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 active:bg-indigo-200 rounded-lg transition flex items-center gap-1.5 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Add Custom Row
+                    </button>
+                </div>
+            </div>
+
+            <!-- Spreadsheet Grid Container -->
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse table-fixed min-w-[800px]">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-bold tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-4 w-[22%] border-r border-slate-200">Time Interval</th>
+                            <th class="py-3 px-4 w-[18%] border-r border-slate-200">Duration</th>
+                            <th class="py-3 px-4 w-[35%] border-r border-slate-200">Task Name / Description</th>
+                            <th class="py-3 px-4 w-[15%] border-r border-slate-200">Category Tag</th>
+                            <th class="py-3 px-4 w-[10%] text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="spreadsheet-tbody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                        <!-- Spreadsheet Rows render dynamically here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Spreadsheet Footer Status -->
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+                <div class="flex items-center gap-3">
+                    <span id="tab-row-count" class="font-medium">0 Rows Total</span>
+                    <span class="w-1 h-1 bg-slate-300 rounded-full"></span>
+                    <span id="tab-total-hours" class="font-medium">Total Block Duration: 0hr</span>
+                </div>
+                <div id="footer-categories-legend" class="flex flex-wrap items-center gap-2 max-w-full overflow-hidden">
+                    <!-- Dynamic legend bubbles populated by JS -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Categories Manager Modal -->
+    <div id="categories-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden transform scale-95 transition-all flex flex-col max-h-[90vh]">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-950">Manage Categories</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Create, edit, or adjust colors & icons for your categories</p>
+                </div>
+                <button onclick="closeCategoriesModal()" class="text-slate-400 hover:text-slate-600 transition text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto custom-scrollbar flex-grow space-y-6">
+                
+                <!-- Category Creation / Editing Form -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3.5">
+                    <h4 id="cat-form-title" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Create Custom Category</h4>
+                    <input type="hidden" id="edit-cat-id" value="">
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Category Label</label>
+                            <input id="new-cat-label" type="text" placeholder="e.g. Exercise, Reading" class="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Color Theme</label>
+                            <div class="flex items-center gap-2">
+                                <input id="new-cat-color" type="color" value="#4f46e5" class="w-12 h-9 p-0.5 border border-slate-200 rounded-lg cursor-pointer bg-white">
+                                <span class="text-xs text-slate-400 font-mono" id="hex-label">#4f46e5</span>
+                            </div>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Select Icon Symbol</label>
+                            <input type="hidden" id="new-cat-icon" value="fa-graduation-cap">
+                            <div id="icon-picker-grid" class="grid grid-cols-6 gap-2 max-h-[140px] overflow-y-auto p-2 border border-slate-200 rounded-lg bg-white custom-scrollbar">
+                                <button type="button" onclick="selectIcon('fa-graduation-cap')" id="btn-fa-graduation-cap" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Academic"><i class="fa-solid fa-graduation-cap"></i></button>
+                                <button type="button" onclick="selectIcon('fa-briefcase')" id="btn-fa-briefcase" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Work"><i class="fa-solid fa-briefcase"></i></button>
+                                <button type="button" onclick="selectIcon('fa-chart-pie')" id="btn-fa-chart-pie" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Data/Analytics"><i class="fa-solid fa-chart-pie"></i></button>
+                                <button type="button" onclick="selectIcon('fa-users')" id="btn-fa-users" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Team/Social"><i class="fa-solid fa-users"></i></button>
+                                <button type="button" onclick="selectIcon('fa-car-side')" id="btn-fa-car-side" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Commute"><i class="fa-solid fa-car-side"></i></button>
+                                <button type="button" onclick="selectIcon('fa-house-chimney-heart')" id="btn-fa-house-chimney-heart" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Family/Faith"><i class="fa-solid fa-house-chimney-heart"></i></button>
+                                <button type="button" onclick="selectIcon('fa-calendar-check')" id="btn-fa-calendar-check" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Daily Review"><i class="fa-solid fa-calendar-check"></i></button>
+                                <button type="button" onclick="selectIcon('fa-mug-hot')" id="btn-fa-mug-hot" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Coffee Break"><i class="fa-solid fa-mug-hot"></i></button>
+                                <button type="button" onclick="selectIcon('fa-book-open')" id="btn-fa-book-open" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Reading"><i class="fa-solid fa-book-open"></i></button>
+                                <button type="button" onclick="selectIcon('fa-dumbbell')" id="btn-fa-dumbbell" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Exercise"><i class="fa-solid fa-dumbbell"></i></button>
+                                <button type="button" onclick="selectIcon('fa-trophy')" id="btn-fa-trophy" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Goals/Success"><i class="fa-solid fa-trophy"></i></button>
+                                <button type="button" onclick="selectIcon('fa-laptop-code')" id="btn-fa-laptop-code" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Programming"><i class="fa-solid fa-laptop-code"></i></button>
+                                <button type="button" onclick="selectIcon('fa-pen-nib')" id="btn-fa-pen-nib" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Writing"><i class="fa-solid fa-pen-nib"></i></button>
+                                <button type="button" onclick="selectIcon('fa-utensils')" id="btn-fa-utensils" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Meals/Food"><i class="fa-solid fa-utensils"></i></button>
+                                <button type="button" onclick="selectIcon('fa-credit-card')" id="btn-fa-credit-card" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Finances"><i class="fa-solid fa-credit-card"></i></button>
+                                <button type="button" onclick="selectIcon('fa-heart-pulse')" id="btn-fa-heart-pulse" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Health/Wellness"><i class="fa-solid fa-heart-pulse"></i></button>
+                                <button type="button" onclick="selectIcon('fa-plane')" id="btn-fa-plane" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Travel"><i class="fa-solid fa-plane"></i></button>
+                                <button type="button" onclick="selectIcon('fa-music')" id="btn-fa-music" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Leisure/Music"><i class="fa-solid fa-music"></i></button>
+                                <button type="button" onclick="selectIcon('fa-basket-shopping')" id="btn-fa-basket-shopping" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Errands"><i class="fa-solid fa-basket-shopping"></i></button>
+                                <button type="button" onclick="selectIcon('fa-gamepad')" id="btn-fa-gamepad" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Relaxation"><i class="fa-solid fa-gamepad"></i></button>
+                                <button type="button" onclick="selectIcon('fa-seedling')" id="btn-fa-seedling" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Growth"><i class="fa-solid fa-seedling"></i></button>
+                                <button type="button" onclick="selectIcon('fa-clock')" id="btn-fa-clock" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Time Management"><i class="fa-solid fa-clock"></i></button>
+                                <button type="button" onclick="selectIcon('fa-comments')" id="btn-fa-comments" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Communication"><i class="fa-solid fa-comments"></i></button>
+                                <button type="button" onclick="selectIcon('fa-broom')" id="btn-fa-broom" class="icon-btn p-2 rounded-lg border border-slate-100 flex items-center justify-center transition" title="Household Chores"><i class="fa-solid fa-broom"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="cat-submit-btn" onclick="createNewCategory()" class="flex-grow bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-xs py-2 rounded-lg transition mt-2"><i class="fa-solid fa-plus mr-1"></i> Add Category</button>
+                        <button id="cat-cancel-btn" onclick="resetCategoryForm()" class="hidden bg-slate-200 hover:bg-slate-300 active:bg-slate-400 text-slate-700 font-bold text-xs px-3 py-2 rounded-lg transition mt-2">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Existing Categories List -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Active Categories</h4>
+                    <div id="modal-categories-list" class="space-y-2">
+                        <!-- Dynamic Categories -->
+                    </div>
+                </div>
+
+            </div>
+            <div class="bg-slate-50 px-6 py-4 flex justify-end border-t border-slate-100">
+                <button onclick="closeCategoriesModal()" class="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Alerts -->
+    <div id="custom-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden transform scale-95 transition-all">
+            <div class="p-6">
+                <div id="modal-icon-bg" class="w-12 h-12 rounded-full flex items-center justify-center text-xl mb-4">
+                    <i id="modal-icon" class="fa-solid"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-bold text-slate-950 mb-1">Alert</h3>
+                <div id="modal-message" class="text-sm text-slate-600 leading-relaxed space-y-2">Details of the action will go here.</div>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 flex justify-end gap-2.5 border-t border-slate-100">
+                <button onclick="closeModal()" class="px-4 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 active:bg-slate-100 rounded-lg transition">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Footer Note -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 font-medium">
+            Master Weekly Timetable spreadsheet app. Developed for balanced work, studies, independent projects, and family life.
+        </div>
+    </footer>
+
+    <script>
+        const DURATION_PRESETS = [
+            { value: 0.17, label: "10 mins" },
+            { value: 0.25, label: "15 mins" },
+            { value: 0.5, label: "30 mins" },
+            { value: 0.75, label: "45 mins" },
+            { value: 1.0, label: "1 hr" },
+            { value: 1.25, label: "1 hr 15 mins" },
+            { value: 1.33, label: "1 hr 20 mins" },
+            { value: 1.5, label: "1 hr 30 mins" },
+            { value: 1.67, label: "1 hr 40 mins" },
+            { value: 1.83, label: "1 hr 50 mins" },
+            { value: 2.0, label: "2 hrs" },
+            { value: 2.25, label: "2 hrs 15 mins" },
+            { value: 2.5, label: "2 hrs 30 mins" },
+            { value: 3.0, label: "3 hrs" },
+            { value: 3.08, label: "3 hrs 5 mins" }
+        ];
+
+        const MOTIVATIONAL_QUOTES = [
+            { text: "Consistency beats intensity. 1 hour of writing every single day is far more productive than a 10-hour weekend marathon.", author: "Productivity Rule" },
+            { text: "Protect and balance your professional milestones and research with grace.", author: "The Balanced Compass" },
+            { text: "Focus is a matter of deciding what things you are NOT going to do right now.", author: "John Carmack" },
+            { text: "The secret of your future is hidden in your daily routines and strictly protected boundaries.", author: "Mike Murdock" },
+            { text: "Do not let what you cannot do interfere with what you can achieve today.", author: "John Wooden" },
+            { text: "A dissertation is completed one paragraph at a time. Just write the next paragraph.", author: "Academic Encouragement" },
+            { text: "Guarding your evening hours for family is not a distraction from your goals; it is the anchor that makes them possible.", author: "Work-Life Boundary" },
+            { text: "Great things are accomplished by a series of small, consistent blocks brought together over time.", author: "Vincent Van Gogh" }
+        ];
+
+        // Shared / Public Template (Entirely Anonymized)
+        const PUBLIC_TIMETABLE = {
+            categories: {
+                Thesis: { label: "Academic", color: "#0d9488", icon: "fa-graduation-cap" },
+                Work: { label: "Work / Projects", color: "#0ea5e9", icon: "fa-briefcase" },
+                Leadership: { label: "Team Leadership", color: "#8b5cf6", icon: "fa-users" },
+                Lecture: { label: "Lectures & Study", color: "#f59e0b", icon: "fa-book-open" },
+                Commute: { label: "Daily Commute", color: "#f43f5e", icon: "fa-car-side" },
+                Family: { label: "Family & Faith", color: "#6366f1", icon: "fa-house-chimney-heart" },
+                Admin: { label: "Daily Review", color: "#64748b", icon: "fa-calendar-check" },
+                Break: { label: "Break & Rest", color: "#475569", icon: "fa-mug-hot" }
+            },
+            monday: [
+                { id: "pub_m1", time: "09:30 AM - 11:30 AM", hours: 2.0, task: "Team Project Coordination & Operational Tasks", category: "Leadership" },
+                { id: "pub_m2", time: "11:30 AM - 11:40 AM", hours: 0.17, task: "Refresh Break", category: "Break" },
+                { id: "pub_m3", time: "11:40 AM - 01:00 PM", hours: 1.33, task: "Primary Consulting Project Focus Block", category: "Work" },
+                { id: "pub_m4", time: "01:00 PM - 01:30 PM", hours: 0.5, task: "Transition & Settle In", category: "Break" },
+                { id: "pub_m5", time: "01:30 PM - 02:15 PM", hours: 0.75, task: "LUNCH (45-minute break)", category: "Break" },
+                { id: "pub_m6", time: "02:15 PM - 04:30 PM", hours: 2.25, task: "Academic Course Lectures (Semester Programme)", category: "Lecture" },
+                { id: "pub_m7", time: "04:30 PM - 05:20 PM", hours: 0.83, task: "Lectures Review & Self-Directed Studies", category: "Lecture" }
+            ],
+            tuesday: [
+                { id: "pub_t1", time: "09:30 AM - 10:00 AM", hours: 0.5, task: "Leadership Admin & Agenda Planning", category: "Leadership" },
+                { id: "pub_t2", time: "10:00 AM - 12:00 PM", hours: 2.0, task: "Weekly Status Alignment Meeting", category: "Leadership" },
+                { id: "pub_t3", time: "12:00 PM - 12:30 PM", hours: 0.5, task: "Thesis Transition / Academic Research Review", category: "Thesis" },
+                { id: "pub_t4", time: "12:30 PM - 01:15 PM", hours: 0.75, task: "LUNCH", category: "Break" },
+                { id: "pub_t5", time: "01:15 PM - 02:00 PM", hours: 0.75, task: "Transition & Setup Block", category: "Break" },
+                { id: "pub_t6", time: "02:00 PM - 03:30 PM", hours: 1.5, task: "Compulsory Departmental Seminar / Group Discussion", category: "Lecture" },
+                { id: "pub_t7", time: "03:30 PM - 03:40 PM", hours: 0.17, task: "Refresh Break", category: "Break" },
+                { id: "pub_t8", time: "03:40 PM - 05:20 PM", hours: 1.67, task: "Academic Thesis Modeling & Writing Focus", category: "Thesis" }
+            ],
+            wednesday: [
+                { id: "pub_w1", time: "09:30 AM - 12:30 PM", hours: 3.0, task: "DEEP WRITING BLOCK (Thesis Literature & Drafting)", category: "Thesis" },
+                { id: "pub_w2", time: "12:30 PM - 01:30 PM", hours: 1.0, task: "Project Task Tracking & Communications", category: "Work" },
+                { id: "pub_w3", time: "01:30 PM - 02:15 PM", hours: 0.75, task: "LUNCH", category: "Break" },
+                { id: "pub_w4", time: "02:15 PM - 04:15 PM", hours: 2.0, task: "DEEP DATA ANALYSIS BLOCK (Cleaning datasets, scripting)", category: "Work" },
+                { id: "pub_w5", time: "04:15 PM - 04:30 PM", hours: 0.25, task: "Refresh Break", category: "Break" },
+                { id: "pub_w6", time: "04:30 PM - 05:20 PM", hours: 0.83, task: "Upskilling Courses & Tech Seminar Review", category: "Lecture" }
+            ],
+            thursday: [
+                { id: "pub_th1", time: "09:30 AM - 12:30 PM", hours: 3.0, task: "DEEP DATA ANALYSIS BLOCK (Project analytics)", category: "Work" },
+                { id: "pub_th2", time: "12:30 PM - 01:15 PM", hours: 0.75, task: "LUNCH", category: "Break" },
+                { id: "pub_th3", time: "01:15 PM - 01:30 PM", hours: 0.25, task: "Settle in for Lectures", category: "Break" },
+                { id: "pub_th4", time: "01:30 PM - 04:30 PM", hours: 3.0, task: "Academic Course Lectures (Semester Programme)", category: "Lecture" },
+                { id: "pub_th5", time: "04:30 PM - 05:20 PM", hours: 0.83, task: "Course Review & Revision Session", category: "Lecture" }
+            ],
+            friday: [
+                { id: "pub_f1", time: "09:30 AM - 12:30 PM", hours: 3.0, task: "DEEP WRITING BLOCK (Academic Thesis Progress)", category: "Thesis" },
+                { id: "pub_f2", time: "12:30 PM - 01:30 PM", hours: 1.0, task: "Academic Self-Study & Exam Revision", category: "Lecture" },
+                { id: "pub_f3", time: "01:30 PM - 02:15 PM", hours: 0.75, task: "LUNCH", category: "Break" },
+                { id: "pub_f4", time: "02:15 PM - 05:20 PM", hours: 3.08, task: "DEEP DATA WRITING (Weekly reports & analysis summaries)", category: "Work" }
+            ],
+            saturday: [],
+            sunday: [],
+            anchors: [
+                { id: "pub_a1", time: "04:45 AM - 06:00 AM", hours: 1.25, task: "Personal Devotion & Quiet Time", category: "Family" },
+                { id: "pub_a2", time: "06:00 AM - 07:30 AM", hours: 1.5, task: "Morning Routine (Family prep, breakfast)", category: "Family" },
+                { id: "pub_a3", time: "07:30 AM - 09:20 AM", hours: 1.83, task: "Morning Commute / Podcasting", category: "Commute" },
+                { id: "pub_a4", time: "09:20 AM - 09:30 AM", hours: 0.17, task: "Organize Workspace", category: "Break" },
+                { id: "pub_a5", time: "05:20 PM - 05:30 PM", hours: 0.17, task: "Wrap up workspace", category: "Break" },
+                { id: "pub_a6", time: "05:30 PM - 07:30 PM", hours: 2.0, task: "Evening Commute / Audiobooks", category: "Commute" },
+                { id: "pub_a7", time: "07:30 PM - 09:00 PM", hours: 1.5, task: "Family Time & Dinner", category: "Family" },
+                { id: "pub_a8", time: "09:00 PM - 09:30 PM", hours: 0.5, task: "Daily Admin & Schedule Planning", category: "Admin" },
+                { id: "pub_a9", time: "09:30 PM - 10:00 PM", hours: 0.5, task: "Wind down / Offline reading", category: "Break" },
+                { id: "pub_a10", time: "10:00 PM - 11:00 PM", hours: 1.0, task: "Family Evening Reading & Study", category: "Family" }
+            ]
+        };
+
+        let database = {};
+        let activeTab = "monday";
+
+        const TAB_DETAILS = {
+            monday: { title: "Monday Schedule", desc: "Focus: Aligning work, academic objectives, and family commitments" },
+            tuesday: { title: "Tuesday Schedule", desc: "Focus: Status update meetings, academic research, and group seminars" },
+            wednesday: { title: "Wednesday Schedule", desc: "Focus: Deep writing sessions and technical work project development" },
+            thursday: { title: "Thursday Schedule", desc: "Focus: Analytical development, data reporting, and academic lectures" },
+            friday: { title: "Friday Schedule", desc: "Focus: Finishing project delivery cycles and compiling research progress" },
+            saturday: { title: "Saturday Schedule", desc: "Focus: Free space for custom weekend activities and family time" },
+            sunday: { title: "Sunday Schedule", desc: "Focus: Faith, relaxation, and preparing for the upcoming week" },
+            anchors: { title: "Daily Anchors (Every Day)", desc: "Focus: Dedicated daily habits, commuting blocks, family life, and late planning" }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initDatabase();
+            initDatePicker();
+            switchTab(activeTab);
+            calculateDashboardMetrics();
+            shuffleQuote();
+
+            // Link HEX visual label
+            document.getElementById('new-cat-color').addEventListener('input', (e) => {
+                document.getElementById('hex-label').innerText = e.target.value.toUpperCase();
+            });
+        });
+
+        // Calculate and pre-populate nearest Monday starting date
+        function initDatePicker() {
+            const dateInput = document.getElementById('calendar-start-date');
+            const today = new Date();
+            const day = today.getDay();
+            // Monday of the current week formula
+            const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+            const monday = new Date(today.setDate(diff));
+            
+            const yyyy = monday.getFullYear();
+            const mm = String(monday.getMonth() + 1).padStart(2, '0');
+            const dd = String(monday.getDate()).padStart(2, '0');
+            dateInput.value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        function initDatabase() {
+            const savedData = localStorage.getItem('public_timetable_db_v7');
+            if (savedData) {
+                try {
+                    database = JSON.parse(savedData);
+                } catch (e) {
+                    database = JSON.parse(JSON.stringify(PUBLIC_TIMETABLE));
+                }
+            } else {
+                database = JSON.parse(JSON.stringify(PUBLIC_TIMETABLE));
+            }
+
+            if (!database.categories) {
+                database.categories = JSON.parse(JSON.stringify(PUBLIC_TIMETABLE.categories));
+            }
+        }
+
+        function saveDatabase() {
+            localStorage.setItem('public_timetable_db_v7', JSON.stringify(database));
+            calculateDashboardMetrics();
+        }
+
+        function getColorStyles(hexColor) {
+            if (!hexColor) hexColor = "#64748b";
+            return {
+                bg: `background-color: ${hexColor}12; border-color: ${hexColor}40;`,
+                text: `color: ${hexColor};`,
+                bar: `background-color: ${hexColor};`,
+                badge: `background-color: ${hexColor}20; color: ${hexColor}; border-color: ${hexColor}30;`
+            };
+        }
+
+        function parseTimeToMinutes(timeStr) {
+            let startPart = timeStr.split('-')[0].trim();
+            let match = startPart.match(/(\d+):(\d+)\s*(AM|PM)/i);
+            if (!match) return 570; // 09:30 AM default
+            let hours = parseInt(match[1]);
+            let minutes = parseInt(match[2]);
+            const ampm = match[3].toUpperCase();
+            if (ampm === 'PM' && hours !== 12) hours += 12;
+            if (ampm === 'AM' && hours === 12) hours = 0;
+            return hours * 60 + minutes;
+        }
+
+        function minutesToTimeString(totalMinutes) {
+            let hours24 = Math.floor(totalMinutes / 60) % 24;
+            const minutes = Math.round(totalMinutes % 60);
+            const ampm = hours24 >= 12 ? 'PM' : 'AM';
+            let hours12 = hours24 % 12;
+            if (hours12 === 0) hours12 = 12;
+            const hh = String(hours12).padStart(2, '0');
+            const mm = String(minutes).padStart(2, '0');
+            return `${hh}:${mm} ${ampm}`;
+        }
+
+        function recalculateTimeIntervals(tabId) {
+            const rows = database[tabId] || [];
+            if (rows.length === 0) return;
+            
+            let startMinutes = parseTimeToMinutes(rows[0].time);
+            
+            rows.forEach((row) => {
+                const durationMinutes = Math.round(row.hours * 60);
+                const endMinutes = startMinutes + durationMinutes;
+                row.time = `${minutesToTimeString(startMinutes)} - ${minutesToTimeString(endMinutes)}`;
+                startMinutes = endMinutes; 
+            });
+        }
+
+        function resetToDefault() {
+            database = JSON.parse(JSON.stringify(PUBLIC_TIMETABLE));
+            saveDatabase();
+            switchTab(activeTab);
+            showModal("Reset Successful", "The weekly planner has been successfully restored to the default public template.", "success");
+        }
+
+        function switchTab(tabId) {
+            activeTab = tabId;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-600', 'text-indigo-600', 'text-slate-500', 'border-transparent');
+                btn.classList.add('text-slate-500', 'border-transparent');
+            });
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-500', 'border-transparent');
+                activeBtn.classList.add('border-indigo-600', 'text-indigo-600');
+            }
+
+            document.getElementById('current-tab-title').innerText = TAB_DETAILS[tabId].title;
+            document.getElementById('current-tab-desc').innerText = TAB_DETAILS[tabId].desc;
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('spreadsheet-tbody');
+            tbody.innerHTML = '';
+            
+            const rows = database[activeTab] || [];
+            let tabTotalHours = 0;
+            const isWeekday = activeTab !== 'anchors' && activeTab !== 'saturday' && activeTab !== 'sunday';
+
+            rows.forEach((row, index) => {
+                tabTotalHours += Number(row.hours) || 0;
+                
+                // Identify schedule boundaries exceeding 5:30 PM (1050 minutes from midnight)
+                let isOverrun = false;
+                let warningHtml = '';
+                if (isWeekday && index === rows.length - 1) {
+                    const parts = row.time.split('-');
+                    if (parts.length > 1) {
+                        const endMinutes = parseTimeToMinutes(parts[1].trim());
+                        if (endMinutes > 1050) {
+                            isOverrun = true;
+                            warningHtml = `<span class="text-amber-600 text-[10px] font-bold block mt-1"><i class="fa-solid fa-triangle-exclamation"></i> Exceeds 5:30 PM boundary</span>`;
+                        }
+                    }
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50/50 transition duration-150 group";
+                
+                let durationOptionsHtml = DURATION_PRESETS.map(preset => {
+                    const selected = Math.abs(preset.value - row.hours) < 0.02 ? 'selected' : '';
+                    return `<option value="${preset.value}" ${selected}>${preset.label}</option>`;
+                }).join('');
+
+                const isCustomValue = !DURATION_PRESETS.some(p => Math.abs(p.value - row.hours) < 0.01);
+                if (isCustomValue) {
+                    durationOptionsHtml += `<option value="${row.hours}" selected>${formatHoursToHuman(row.hours)}</option>`;
+                }
+                durationOptionsHtml += `<option value="custom_entry">Other...</option>`;
+
+                let categoryOptions = Object.keys(database.categories).map(catKey => {
+                    return `<option value="${catKey}" ${row.category === catKey ? 'selected' : ''}>${database.categories[catKey].label}</option>`;
+                }).join('');
+                
+                categoryOptions += `<option value="CREATE_NEW" class="text-indigo-600 font-bold">+ Create New Category...</option>`;
+
+                const timeInputBg = isOverrun ? 'bg-amber-50 border-amber-300 text-amber-900 focus:bg-white' : 'bg-transparent border-transparent';
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 border-r border-slate-100 font-medium">
+                        <input type="text" value="${row.time}" 
+                            onchange="handleTimeChange('${activeTab}', ${index}, this.value)"
+                            class="w-full ${timeInputBg} hover:bg-slate-100 border focus:bg-white focus:border-indigo-500 rounded px-2 py-1 text-xs transition outline-none font-semibold">
+                        ${warningHtml}
+                    </td>
+                    <td class="py-2.5 px-4 border-r border-slate-100 font-mono">
+                        <select onchange="handleDurationChange('${activeTab}', ${index}, this)"
+                            class="w-full text-xs font-semibold py-1 px-1.5 rounded border border-transparent hover:border-slate-200 bg-transparent hover:bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none cursor-pointer transition">
+                            ${durationOptionsHtml}
+                        </select>
+                    </td>
+                    <td class="py-2.5 px-4 border-r border-slate-100">
+                        <input type="text" value="${row.task}" 
+                            onchange="updateRowField('${activeTab}', ${index}, 'task', this.value)"
+                            class="w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-indigo-500 rounded px-2 py-1 text-xs text-slate-700 transition outline-none">
+                    </td>
+                    <td class="py-2.5 px-4 border-r border-slate-100 text-center">
+                        <select onchange="handleRowCategoryChange('${activeTab}', ${index}, this)"
+                            class="w-full text-xs font-bold py-1 px-1.5 rounded border border-transparent hover:border-slate-200 bg-transparent hover:bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none cursor-pointer transition">
+                            ${categoryOptions}
+                        </select>
+                    </td>
+                    <td class="py-2.5 px-4 text-center">
+                        <button onclick="deleteRow('${activeTab}', ${index})" 
+                            class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition active:scale-95" title="Delete Row">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('tab-row-count').innerText = `${rows.length} Rows Total`;
+            document.getElementById('tab-total-hours').innerText = `Total Block Duration: ${formatHoursToHuman(tabTotalHours)}`;
+
+            renderFooterLegend();
+        }
+
+        function renderFooterLegend() {
+            const container = document.getElementById('footer-categories-legend');
+            container.innerHTML = '';
+            
+            Object.keys(database.categories).forEach(catKey => {
+                const cat = database.categories[catKey];
+                const styles = getColorStyles(cat.color);
+                
+                container.innerHTML += `
+                    <span style="${styles.badge}" class="inline-flex items-center gap-1.5 text-[10px] font-bold border rounded-full px-2.5 py-0.5 bg-white">
+                        <span style="${styles.bg.replace('12', 'ff')}" class="w-1.5 h-1.5 rounded-full inline-block"></span> ${cat.label}
+                    </span>
+                `;
+            });
+        }
+
+        function handleTimeChange(tabId, index, value) {
+            database[tabId][index].time = value;
+            if (index === 0) {
+                recalculateTimeIntervals(tabId);
+                renderTable();
+            }
+            saveDatabase();
+        }
+
+        function handleDurationChange(tabId, index, selectElement) {
+            const val = selectElement.value;
+            if (val === 'custom_entry') {
+                const customHours = prompt("Enter duration in decimal format (e.g., 1.5 for 1 hour 30 mins, 0.75 for 45 mins):", database[tabId][index].hours);
+                if (customHours !== null) {
+                    const parsed = parseFloat(customHours);
+                    if (!isNaN(parsed) && parsed > 0) {
+                        database[tabId][index].hours = parsed;
+                        recalculateTimeIntervals(tabId);
+                        saveDatabase();
+                        renderTable();
+                    }
+                } else {
+                    renderTable();
+                }
+            } else {
+                database[tabId][index].hours = parseFloat(val);
+                recalculateTimeIntervals(tabId);
+                saveDatabase();
+                renderTable();
+            }
+        }
+
+        function handleRowCategoryChange(tabId, index, selectElement) {
+            const val = selectElement.value;
+            if (val === 'CREATE_NEW') {
+                const newCatLabel = prompt("Enter a name for your new Category:");
+                if (newCatLabel && newCatLabel.trim()) {
+                    const cleanLabel = newCatLabel.trim();
+                    const catKey = cleanLabel.replace(/[^a-zA-Z0-9]/g, '');
+                    if (database.categories[catKey]) {
+                        showModal("Duplicate Category", "A category with that name already exists.", "info");
+                        selectElement.value = database[tabId][index].category;
+                        return;
+                    }
+                    const randomHex = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+                    database.categories[catKey] = {
+                        label: cleanLabel,
+                        color: randomHex,
+                        icon: "fa-tag"
+                    };
+                    database[tabId][index].category = catKey;
+                    saveDatabase();
+                    renderTable();
+                    calculateDashboardMetrics();
+                } else {
+                    selectElement.value = database[tabId][index].category;
+                }
+            } else {
+                updateRowField(tabId, index, 'category', val);
+            }
+        }
+
+        function addRow() {
+            if (!database[activeTab]) database[activeTab] = [];
+            const firstCatKey = Object.keys(database.categories)[0] || "Break";
+
+            database[activeTab].push({
+                id: 'new-' + Date.now(),
+                time: "12:00 PM - 01:00 PM",
+                hours: 1.0,
+                task: "New Task Description",
+                category: firstCatKey
+            });
+            
+            recalculateTimeIntervals(activeTab);
+            saveDatabase();
+            renderTable();
+        }
+
+        function deleteRow(tabId, index) {
+            database[tabId].splice(index, 1);
+            recalculateTimeIntervals(tabId);
+            saveDatabase();
+            renderTable();
+        }
+
+        function updateRowField(tabId, index, field, value) {
+            if (field === 'hours') {
+                database[tabId][index][field] = parseFloat(value) || 0;
+            } else {
+                database[tabId][index][field] = value;
+            }
+            saveDatabase();
+        }
+
+        function calculateDashboardMetrics() {
+            const totals = {};
+            Object.keys(database.categories).forEach(catKey => {
+                totals[catKey] = 0;
+            });
+
+            Object.keys(database).forEach(day => {
+                if (day === 'categories') return;
+                const isAnchor = day === 'anchors';
+                const tasks = database[day] || [];
+                
+                tasks.forEach(item => {
+                    const hrs = parseFloat(item.hours) || 0;
+                    const cat = item.category || 'Break';
+                    
+                    if (totals[cat] !== undefined) {
+                        if (isAnchor) {
+                            totals[cat] += (hrs * 5); 
+                        } else {
+                            totals[cat] += hrs; 
+                        }
+                    }
+                });
+            });
+
+            renderDashboardCards(totals);
+        }
+
+        function renderDashboardCards(totals) {
+            const container = document.getElementById('stats-panel-container');
+            container.innerHTML = '';
+
+            Object.keys(database.categories).forEach(catKey => {
+                const cat = database.categories[catKey];
+                const styles = getColorStyles(cat.color);
+                const hrs = totals[catKey] || 0;
+                
+                const maxVal = catKey === 'Family' ? 35 : (catKey === 'Commute' ? 25 : 20);
+                const pct = Math.min(100, (hrs / maxVal) * 100);
+
+                const cardHtml = `
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between transition hover:shadow-md">
+                        <div style="${styles.text}" class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-bold tracking-wider uppercase truncate max-w-[85%]">${cat.label}</span>
+                            <i class="fa-solid ${cat.icon || 'fa-tag'}"></i>
+                        </div>
+                        <div>
+                            <span class="text-base font-bold text-slate-900">${formatHoursToHuman(hrs)}</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
+                            <div style="${styles.bar}" class="h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        function openCategoriesModal() {
+            document.getElementById('categories-modal').classList.remove('hidden');
+            selectIcon('fa-graduation-cap'); // Default choice visual focus
+            renderCategoriesManagerList();
+        }
+
+        function selectIcon(iconClass) {
+            document.getElementById('new-cat-icon').value = iconClass;
+            document.querySelectorAll('.icon-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-indigo-50', 'text-indigo-600', 'border-indigo-200');
+                btn.classList.add('border-slate-100', 'text-slate-600');
+            });
+            const targetBtn = document.getElementById(`btn-${iconClass}`);
+            if (targetBtn) {
+                targetBtn.classList.remove('border-slate-100', 'text-slate-600');
+                targetBtn.classList.add('ring-2', 'ring-indigo-500', 'bg-indigo-50', 'text-indigo-600', 'border-indigo-200');
+            }
+        }
+
+        function closeCategoriesModal() {
+            document.getElementById('categories-modal').classList.add('hidden');
+            resetCategoryForm();
+        }
+
+        function renderCategoriesManagerList() {
+            const list = document.getElementById('modal-categories-list');
+            list.innerHTML = '';
+
+            Object.keys(database.categories).forEach(catKey => {
+                const cat = database.categories[catKey];
+                const styles = getColorStyles(cat.color);
+
+                list.innerHTML += `
+                    <div class="flex items-center justify-between p-3 bg-white border border-slate-200 rounded-xl shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <span style="${styles.badge}" class="p-2 rounded-lg border text-slate-600">
+                                <i class="fa-solid ${cat.icon}"></i>
+                            </span>
+                            <div>
+                                <span class="text-xs font-bold text-slate-800 block">${cat.label}</span>
+                                <span style="${styles.badge}" class="inline-block mt-0.5 text-[9px] uppercase px-1.5 py-0.5 rounded border font-bold font-mono">${cat.color}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="editCategory('${catKey}')" class="text-slate-500 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition" title="Edit Category">
+                                <i class="fa-solid fa-pencil text-xs"></i>
+                            </button>
+                            <button onclick="deleteCategory('${catKey}')" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition" title="Delete Category">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function createNewCategory() {
+            const labelInput = document.getElementById('new-cat-label');
+            const colorInput = document.getElementById('new-cat-color');
+            const iconValue = document.getElementById('new-cat-icon').value;
+            const editCatId = document.getElementById('edit-cat-id').value;
+
+            const label = labelInput.value.trim();
+            if (!label) {
+                showModal("Validation Error", "Please provide a name for your category.", "info");
+                return;
+            }
+
+            if (editCatId) {
+                database.categories[editCatId] = {
+                    label: label,
+                    color: colorInput.value,
+                    icon: iconValue
+                };
+                showModal("Category Updated", `Successfully updated "${label}".`, "success");
+            } else {
+                const catKey = label.replace(/[^a-zA-Z0-9]/g, '');
+                if (database.categories[catKey]) {
+                    showModal("Category Exists", "A category with that name already exists.", "info");
+                    return;
+                }
+
+                database.categories[catKey] = {
+                    label: label,
+                    color: colorInput.value,
+                    icon: iconValue
+                };
+                showModal("Category Created!", `Successfully added "${label}".`, "success");
+            }
+
+            resetCategoryForm();
+            saveDatabase();
+            renderCategoriesManagerList();
+            renderTable();
+        }
+
+        function editCategory(catKey) {
+            const cat = database.categories[catKey];
+            document.getElementById('edit-cat-id').value = catKey;
+            document.getElementById('new-cat-label').value = cat.label;
+            document.getElementById('new-cat-color').value = cat.color;
+            document.getElementById('hex-label').innerText = cat.color.toUpperCase();
+            selectIcon(cat.icon || 'fa-tag');
+
+            document.getElementById('cat-form-title').innerText = "Edit Category";
+            document.getElementById('cat-submit-btn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Update Category';
+            document.getElementById('cat-cancel-btn').classList.remove('hidden');
+        }
+
+        function resetCategoryForm() {
+            document.getElementById('edit-cat-id').value = "";
+            document.getElementById('new-cat-label').value = "";
+            document.getElementById('new-cat-color').value = "#4f46e5";
+            document.getElementById('hex-label').innerText = "#4F46E5";
+            selectIcon('fa-graduation-cap');
+
+            document.getElementById('cat-form-title').innerText = "Create Custom Category";
+            document.getElementById('cat-submit-btn').innerHTML = '<i class="fa-solid fa-plus mr-1"></i> Add Category';
+            document.getElementById('cat-cancel-btn').classList.add('hidden');
+        }
+
+        function deleteCategory(catKey) {
+            if (Object.keys(database.categories).length <= 2) {
+                showModal("Cannot Delete", "You must keep at least 2 active categories to maintain spreadsheet structure.", "info");
+                return;
+            }
+
+            Object.keys(database).forEach(day => {
+                if (day === 'categories') return;
+                const tasks = database[day] || [];
+                tasks.forEach(task => {
+                    if (task.category === catKey) {
+                        task.category = "Break"; 
+                    }
+                });
+            });
+
+            delete database.categories[catKey];
+            
+            saveDatabase();
+            renderCategoriesManagerList();
+            renderTable();
+        }
+
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Day,Time,Hours Allocated,Friendly Duration,Task / Activity,Category\n";
+
+            const daysOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', 'anchors'];
+            
+            daysOrder.forEach(day => {
+                const label = day.toUpperCase();
+                const tasks = database[day] || [];
+                tasks.forEach(item => {
+                    const timeCleaned = item.time.replace(/"/g, '""');
+                    const taskCleaned = item.task.replace(/"/g, '""');
+                    const categoryLabel = database.categories[item.category]?.label || item.category;
+                    const catCleaned = categoryLabel.replace(/"/g, '""');
+                    const durationText = formatHoursToHuman(item.hours);
+                    
+                    csvContent += `"${label}","${timeCleaned}",${item.hours},"${durationText}","${taskCleaned}","${catCleaned}"\n`;
+                });
+                csvContent += "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Weekly_Timetable_Planner_Template.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showModal(
+                "Spreadsheet Downloaded!", 
+                "Your weekly master timetable has been compiled and saved as 'Weekly_Timetable_Planner_Template.csv'. You can open this directly in Excel or Google Sheets.", 
+                "success"
+            );
+        }
+
+        function exportToICS() {
+            const startOfWeekInput = document.getElementById('calendar-start-date').value;
+            if (!startOfWeekInput) {
+                showModal("Validation Error", "Please select a valid 'Week starting' date in the header before syncing.", "info");
+                return;
+            }
+
+            // Parse selected base Monday date
+            const parts = startOfWeekInput.split('-');
+            const baseMonday = new Date(parts[0], parts[1] - 1, parts[2]);
+
+            // Helper to add offsets and return formatted date string
+            function getTargetDateStr(daysToAdd) {
+                const temp = new Date(baseMonday);
+                temp.setDate(baseMonday.getDate() + daysToAdd);
+                const yyyy = temp.getFullYear();
+                const mm = String(temp.getMonth() + 1).padStart(2, '0');
+                const dd = String(temp.getDate()).padStart(2, '0');
+                return `${yyyy}${mm}${dd}`;
+            }
+
+            let icsContent = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//Academic Work Family Timetable Builder//NONSGML v2.0//EN",
+                "CALSCALE:GREGORIAN",
+                "METHOD:PUBLISH"
+            ];
+
+            const cleanText = (str) => str.replace(/[,;]/g, '\\$&');
+
+            // Set specific targeted single dates for Mon-Sun based on selected week
+            const dateMap = {
+                monday: { dateStr: getTargetDateStr(0) },
+                tuesday: { dateStr: getTargetDateStr(1) },
+                wednesday: { dateStr: getTargetDateStr(2) },
+                thursday: { dateStr: getTargetDateStr(3) },
+                friday: { dateStr: getTargetDateStr(4) },
+                saturday: { dateStr: getTargetDateStr(5) },
+                sunday: { dateStr: getTargetDateStr(6) }
+            };
+
+            function parseIcsTime(timeRangeStr, baseDate, isEnd = false) {
+                try {
+                    const parts = timeRangeStr.split('-');
+                    let timePart = isEnd && parts.length > 1 ? parts[1].trim() : parts[0].trim();
+                    
+                    const match = timePart.match(/(\d+):(\d+)\s*(AM|PM)/i);
+                    if (!match) return null;
+                    
+                    let hours = parseInt(match[1]);
+                    const minutes = parseInt(match[2]);
+                    const ampm = match[3].toUpperCase();
+                    
+                    if (ampm === 'PM' && hours !== 12) hours += 12;
+                    if (ampm === 'AM' && hours === 12) hours = 0;
+                    
+                    const hh = String(hours).padStart(2, '0');
+                    const mm = String(minutes).padStart(2, '0');
+                    return `${baseDate}T${hh}${mm}00`;
+                } catch(e) {
+                    return null;
+                }
+            }
+
+            // 1. Process Day Specific Tabs (Mon - Sun as One-Time targeted events)
+            Object.keys(dateMap).forEach(day => {
+                const dayMeta = dateMap[day];
+                const tasks = database[day] || [];
+
+                tasks.forEach(task => {
+                    const dtStart = parseIcsTime(task.time, dayMeta.dateStr, false);
+                    const dtEnd = parseIcsTime(task.time, dayMeta.dateStr, true);
+
+                    if (!dtStart || !dtEnd) return;
+
+                    icsContent.push("BEGIN:VEVENT");
+                    icsContent.push(`UID:uid_pub_${dayMeta.dateStr}_${task.id}@masterplanner.com`);
+                    icsContent.push(`DTSTART;TZID=Africa/Accra:${dtStart}`);
+                    icsContent.push(`DTEND;TZID=Africa/Accra:${dtEnd}`);
+                    const categoryLabel = database.categories[task.category]?.label || task.category;
+                    icsContent.push(`SUMMARY:[${categoryLabel}] ${cleanText(task.task)}`);
+                    icsContent.push(`DESCRIPTION:Assigned planning block duration: ${formatHoursToHuman(task.hours)}`);
+                    icsContent.push("STATUS:CONFIRMED");
+                    icsContent.push("END:VEVENT");
+                });
+            });
+
+            // 2. Process Daily Anchors (Map as one-time events on each of the 7 days of this specific selected week)
+            const anchors = database.anchors || [];
+            anchors.forEach(anchor => {
+                Object.keys(dateMap).forEach(day => {
+                    const dayMeta = dateMap[day];
+                    const dtStart = parseIcsTime(anchor.time, dayMeta.dateStr, false);
+                    const dtEnd = parseIcsTime(anchor.time, dayMeta.dateStr, true);
+
+                    if (!dtStart || !dtEnd) return;
+
+                    icsContent.push("BEGIN:VEVENT");
+                    icsContent.push(`UID:uid_pub_anchor_${dayMeta.dateStr}_${anchor.id}@masterplanner.com`);
+                    icsContent.push(`DTSTART;TZID=Africa/Accra:${dtStart}`);
+                    icsContent.push(`DTEND;TZID=Africa/Accra:${dtEnd}`);
+                    const categoryLabel = database.categories[anchor.category]?.label || anchor.category;
+                    icsContent.push(`SUMMARY:[${categoryLabel}] ${cleanText(anchor.task)}`);
+                    icsContent.push(`DESCRIPTION:Routine anchor block duration: ${formatHoursToHuman(anchor.hours)}`);
+                    icsContent.push("STATUS:CONFIRMED");
+                    icsContent.push("END:VEVENT");
+                });
+            });
+
+            icsContent.push("END:VCALENDAR");
+
+            const icsString = icsContent.join("\r\n");
+            const blob = new Blob([icsString], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.setAttribute("download", `Weekly_Timetable_Planner_Week_${getTargetDateStr(0)}.ics`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            const startStrFormatted = baseMonday.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            showModal(
+                "Ready to Sync to Google Calendar!",
+                `<p class="font-bold text-slate-800">Your public calendar template file for the week of <span class="text-indigo-600">${startStrFormatted}</span> has been downloaded!</p>
+                <p class="text-xs text-slate-500 mt-2">Follow these steps to import it into your Google Calendar:</p>
+                <ol class="list-decimal text-xs text-slate-600 pl-4 mt-1.5 space-y-1.5">
+                    <li>Go to <a href="https://calendar.google.com" target="_blank" class="text-indigo-600 font-bold underline">Google Calendar</a> on your computer.</li>
+                    <li>On the left side, next to "Other calendars", click the <strong class="text-slate-800">+</strong> icon, then select <strong>"Create new calendar"</strong> (Name it <em>"My Weekly Planner"</em>).</li>
+                    <li>Go to <strong>Settings</strong> (gear icon at the top right) &rarr; <strong>"Import & export"</strong> in the left sidebar.</li>
+                    <li>Click <strong>"Select file from your computer"</strong> and select your downloaded <strong>"Weekly_Timetable_Planner_Week_${getTargetDateStr(0)}.ics"</strong> file.</li>
+                    <li>In the <strong>"Add to calendar"</strong> dropdown, select your newly created <em>"My Weekly Planner"</em>.</li>
+                    <li>In the dropdown next to select your newly created <em>"My Weekly Planner"</em>, then click <strong>"Import"</strong>. Your entire template populates cleanly for this target week!</li>
+                </ol>`,
+                "success"
+            );
+        }
+
+        function shuffleQuote() {
+            const randomIndex = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
+            const quote = MOTIVATIONAL_QUOTES[randomIndex];
+            document.getElementById('motivational-quote').innerText = `"${quote.text}"`;
+            document.getElementById('motivational-author').innerText = `— ${quote.author}`;
+        }
+
+        function formatHoursToHuman(decimalHours) {
+            const h = Math.floor(decimalHours);
+            const m = Math.round((decimalHours - h) * 60);
+            if (h === 0) return `${m} mins`;
+            if (m === 0) return `${h} hr${h > 1 ? 's' : ''}`;
+            return `${h} hr${h > 1 ? 's' : ''} ${m} mins`;
+        }
+
+        function showModal(title, message, type = 'info') {
+            const modal = document.getElementById('custom-modal');
+            const mTitle = document.getElementById('modal-title');
+            const mMsg = document.getElementById('modal-message');
+            const iconBg = document.getElementById('modal-icon-bg');
+            const icon = document.getElementById('modal-icon');
+
+            mTitle.innerText = title;
+            mMsg.innerHTML = message;
+
+            if (type === 'success') {
+                iconBg.className = "w-12 h-12 rounded-full flex items-center justify-center text-xl mb-4 bg-emerald-50 text-emerald-600 border border-emerald-100";
+                icon.className = "fa-solid fa-calendar-check";
+            } else {
+                iconBg.className = "w-12 h-12 rounded-full flex items-center justify-center text-xl mb-4 bg-indigo-50 text-indigo-600 border border-indigo-100";
+                icon.className = "fa-solid fa-circle-info";
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
